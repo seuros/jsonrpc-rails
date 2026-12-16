@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "concurrent/map"
+
 module JSON_RPC
   # Custom exception class for JSON-RPC errors, based on the JSON-RPC 2.0 specification.
   class JsonRpcError < StandardError
@@ -32,9 +34,38 @@ module JSON_RPC
       }
     }.freeze
 
+    # Application error codes added with .register, by symbol
+    @registered = Concurrent::Map.new
+    @registration = Mutex.new
+
     # @return [Integer] The error code.
     # @return [Object] The error data.
     attr_reader :code, :data
+
+    # Register an application error so it builds, renders and parses like a standard one.
+    # Registering the same symbol and code again is a no-op, so reloaded code can repeat it.
+    #
+    # @param symbol [Symbol] The error symbol.
+    # @param code [Integer] The error code.
+    # @param message [String] The default message.
+    # @raise [ArgumentError] if the symbol or code already names a different error.
+    # @return [Hash] The registered error details.
+    def self.register(symbol, code:, message:)
+      raise ArgumentError, "Error symbol must be a Symbol" unless symbol.is_a?(Symbol)
+      raise ArgumentError, "Error code must be an Integer" unless code.is_a?(Integer)
+
+      details = { code: code, message: message.to_s.dup.freeze }.freeze
+      @registration.synchronize do
+        existing = ERROR_CODES[symbol] || @registered[symbol]
+        return existing if existing && existing[:code] == code
+        raise ArgumentError, "Error symbol #{symbol} is already #{existing[:code]}" if existing
+
+        taken = all_codes.find { |_, other| other[:code] == code }
+        raise ArgumentError, "Error code #{code} is already #{taken.first}" if taken
+
+        @registered[symbol] = details
+      end
+    end
 
     # Retrieve error details by symbol.
     #
@@ -42,7 +73,7 @@ module JSON_RPC
     # @raise [ArgumentError] if the error code is unknown.
     # @return [Hash] The error details.
     def self.[](symbol)
-      ERROR_CODES[symbol] or raise ArgumentError, "Unknown error symbol: #{symbol}"
+      ERROR_CODES[symbol] || @registered[symbol] or raise ArgumentError, "Unknown error symbol: #{symbol}"
     end
 
     # Retrieve error details by code.
@@ -50,7 +81,14 @@ module JSON_RPC
     # @param code [Integer] The error code.
     # @return [Hash, nil] The error details hash if found, otherwise nil.
     def self.find_by_code(code)
-      ERROR_CODES.values.find { |details| details[:code] == code }
+      all_codes.each_value.find { |details| details[:code] == code }
+    end
+
+    # Standard and registered errors, by symbol.
+    #
+    # @return [Hash{Symbol => Hash}]
+    def self.all_codes
+      ERROR_CODES.merge(@registered.each_pair.to_h)
     end
 
     # Build an error hash, allowing custom message or data to override defaults.

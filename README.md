@@ -11,7 +11,7 @@ It integrates into Rails, allowing you to render JSON-RPC responses and validate
 - **Custom Renderer:** Render responses with `render jsonrpc:`, automatically wrapping data in the JSON-RPC 2.0 envelope.
 - **Error Handling:** Built-in support for both success and error responses according to the JSON-RPC 2.0 specification.
 - **Request Validation:** Includes middleware (`JSONRPC_Rails::Middleware::Validator`) to strictly validate incoming JSON-RPC 2.0 requests (single and batch) against the specification structure.
-- **Rails 8+ Compatibility:** Designed specifically for Rails 8 and later versions.
+- **Rails 8.1+ / Ruby 4.0+:** Requires Rails 8.1 or later on Ruby 4.0 or later.
 
 ## Installation
 
@@ -37,7 +37,7 @@ gem install jsonrpc-rails
 
 ### Rendering Responses
 
-Once installed, **jsonrpc-rails** registers a custom renderer with Rails. 
+Once installed, **jsonrpc-rails** registers a custom renderer with Rails.
 
 Enable validation where you need it
 
@@ -118,6 +118,18 @@ To render an error response, pass a numeric error code or a predefined Symbol to
 - **Symbol:** Pass a symbol corresponding to a standard error (e.g., `error: :invalid_request`). The gem will look up the code and default message. (See `lib/json_rpc/json_rpc_error.rb` for available symbols).
 
 You can override the default `message` or add `data` for either method by providing them in the main hash passed to `render jsonrpc:`, as demonstrated in the `error_code_override` example.
+
+### Application error codes
+
+Register codes your protocol defines once, at boot, and they work everywhere a standard symbol does (`JsonRpcError.new`, `Response.new(error:)`, `render jsonrpc:` and `find_by_code`):
+
+```ruby
+JSON_RPC::JsonRpcError.register(:unsupported_protocol_version, code: -32_022, message: "Unsupported protocol version")
+
+raise JSON_RPC::JsonRpcError.new(:unsupported_protocol_version, data: { supported: [ "2026-07-28" ] })
+```
+
+Registering the same symbol and code again is a no-op, so reloaded code may repeat it. A symbol or code that already names a different error raises `ArgumentError`, standard codes included.
 
 ### Handling Requests
 
