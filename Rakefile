@@ -14,8 +14,6 @@ end
 APP_RAKEFILE = File.expand_path('test/dummy/Rakefile', __dir__)
 load 'rails/tasks/engine.rake'
 
-# Load other tasks
-load 'rails/tasks/statistics.rake'
 require 'bundler/gem_tasks'
 
 # Ensure the default task runs our configured test task

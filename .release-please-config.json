@@ -2,6 +2,7 @@
   "packages": {
     ".": {
       "release-type": "ruby",
+      "bump-minor-pre-major": true,
       "package-name": "jsonrpc-rails",
       "version-file": "lib/jsonrpc_rails/version.rb"
     }
