@@ -15,7 +15,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: ruby-3.4.10
+          ruby-version: ruby-4.0.6
           bundler-cache: true
 
       - name: Lint code for consistent style
@@ -27,11 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: ['3.4.10', '4.0.6']
-        rails: ['8.0', '8.1', 'edge']
-        exclude:
-          - ruby: '4.0.6'
-            rails: '8.0'
+        ruby: ['4.0.6']
+        rails: ['8.1', 'edge']
 
     name: test (Ruby ${{ matrix.ruby }} / Rails ${{ matrix.rails }})
 
