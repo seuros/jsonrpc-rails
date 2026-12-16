@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/seuros/jsonrpc-rails/compare/jsonrpc-rails/v0.6.0...jsonrpc-rails/v0.7.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* Ruby < 4.0 and Rails < 8.1 are no longer supported.
+
+### Features
+
+* register application error codes ([8b52aa0](https://github.com/seuros/jsonrpc-rails/commit/8b52aa0bf98912ad35cf09803d5d64626349435b))
+* require Ruby 4.0 and Rails 8.1 ([437b7d8](https://github.com/seuros/jsonrpc-rails/commit/437b7d8b888716faa8a6797231b67f6ba2cbf93a))
+
 ## [0.6.0](https://github.com/seuros/jsonrpc-rails/compare/jsonrpc-rails/v0.5.4...jsonrpc-rails/v0.6.0) (2026-07-15)
 
 
